@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#efe8da" />
+    <meta name="description" content="직접 호텔을 짓고 운영하는 3D 호텔 타이쿤 게임" />
+    <title>La Pause — 3D Hotel Tycoon</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" aria-label="3D 호텔 전경"></canvas>
+
+      <div class="ambient-grain" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <div class="brand-block">
+          <div class="brand-mark">LP</div>
+          <div>
+            <p class="eyebrow">BOUTIQUE HOTEL</p>
+            <h1>La Pause</h1>
+          </div>
+        </div>
+
+        <div class="resource-bar">
+          <div class="resource cash-resource">
+            <span class="resource-icon">₩</span>
+            <div><small>보유 자금</small><strong id="cash-value">1,250</strong></div>
+            <span class="income-tick" id="income-tick"></span>
+          </div>
+          <div class="resource">
+            <span class="resource-icon people-icon">●</span>
+            <div><small>투숙객</small><strong><span id="guest-value">0</span><em id="capacity-value"> / 0</em></strong></div>
+          </div>
+          <div class="resource">
+            <span class="resource-icon heart-icon">♥</span>
+            <div><small>만족도</small><strong><span id="happy-value">72</span><em>%</em></strong></div>
+          </div>
+        </div>
+
+        <div class="day-block">
+          <div class="weather">☀</div>
+          <div><small id="day-label">DAY 1</small><strong id="time-label">08:00</strong></div>
+          <button class="icon-button" id="pause-button" aria-label="일시정지">Ⅱ</button>
+          <button class="icon-button sound-on" id="sound-button" aria-label="소리 켜기/끄기">♪</button>
+        </div>
+      </header>
+
+      <aside class="left-rail">
+        <section class="rating-card glass-card">
+          <div class="stars" id="star-row">★<span>☆☆☆☆</span></div>
+          <p>호텔 등급</p>
+          <div class="level-row"><span>LEVEL <b id="level-value">1</b></span><span id="xp-text">0 / 100 XP</span></div>
+          <div class="progress"><i id="xp-bar"></i></div>
+        </section>
+
+        <section class="quest-card glass-card" id="quest-card">
+          <div class="quest-heading"><span>오늘의 목표</span><b id="quest-count">0 / 2</b></div>
+          <h2 id="quest-title">첫 객실 열기</h2>
+          <p id="quest-desc">새 객실을 지어 첫 손님을 맞이하세요.</p>
+          <div class="progress quest-progress"><i id="quest-bar"></i></div>
+          <div class="reward"><span>완료 보상</span><b>₩ <span id="reward-value">250</span></b></div>
+        </section>
+      </aside>
+
+      <aside class="right-panel glass-card" id="right-panel">
+        <div class="panel-handle"></div>
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow" id="panel-eyebrow">CONSTRUCTION</p>
+            <h2 id="panel-title">호텔 확장</h2>
+          </div>
+          <button class="close-panel" id="close-panel" aria-label="패널 닫기">×</button>
+        </div>
+        <p class="panel-copy" id="panel-copy">새 공간을 지어 더 많은 손님을 맞이하세요.</p>
+        <div class="panel-content" id="panel-content"></div>
+      </aside>
+
+      <div class="camera-controls glass-card" aria-label="카메라 컨트롤">
+        <button id="rotate-left" aria-label="왼쪽 회전">↶</button>
+        <button id="home-camera" aria-label="기본 시점">⌂</button>
+        <button id="rotate-right" aria-label="오른쪽 회전">↷</button>
+        <span></span>
+        <button id="zoom-in" aria-label="확대">＋</button>
+        <button id="zoom-out" aria-label="축소">−</button>
+      </div>
+
+      <nav class="dock glass-card" aria-label="게임 메뉴">
+        <button class="dock-button active" data-mode="build">
+          <span class="dock-icon build-icon"><i></i></span>
+          <b>건설</b>
+        </button>
+        <button class="dock-button" data-mode="manage">
+          <span class="dock-icon manage-icon">▦</span>
+          <b>운영</b>
+        </button>
+        <button class="dock-button" data-mode="marketing">
+          <span class="dock-icon">✦</span>
+          <b>마케팅</b>
+        </button>
+        <button class="dock-button" data-mode="goals">
+          <span class="dock-icon">✓</span>
+          <b>도전</b>
+        </button>
+      </nav>
+
+      <div class="selection-tip" id="selection-tip">빈 공간을 클릭해 바로 건설할 수 있어요</div>
+      <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+      <div class="welcome-overlay" id="welcome-overlay">
+        <div class="welcome-card">
+          <div class="mini-mark">LP</div>
+          <p class="eyebrow">WELCOME, MANAGER</p>
+          <h2>당신만의<br><em>부티크 호텔</em>을 완성하세요.</h2>
+          <p>객실을 짓고, 손님을 맞이하고, 작은 호텔을 도시 최고의 휴식처로 키워보세요.</p>
+          <button id="start-button">호텔 문 열기 <span>→</span></button>
+          <small>마우스로 드래그하면 호텔을 둘러볼 수 있습니다</small>
+        </div>
+      </div>
+
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
